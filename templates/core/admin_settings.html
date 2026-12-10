@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-3">
+    
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-4">
+        
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold m-0"><i class="fas fa-palette text-primary me-2"></i> Website Settings & Dynamic Branding</h3>
+                <small class="text-muted">Customize website name, logos, navbar color, footer color, and theme colors. Changes reflect immediately across the entire site.</small>
+            </div>
+            <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Admin Dashboard
+            </a>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row g-4">
+                
+                <!-- Left: Branding & General Information -->
+                <div class="col-lg-6">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">1. Identity & Contact Details</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Website Name *</label>
+                        {{ form.website_name }}
+                        <small class="text-muted">Displayed in header, emails, and browser title bar.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Brand Tagline</label>
+                        {{ form.tagline }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">GSTIN Number (for Invoices) *</label>
+                        {{ form.gst_number }}
+                        <small class="text-muted">Will be printed on all customer tax invoices and PDFs.</small>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Contact Email</label>
+                            {{ form.contact_email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Contact Phone Number</label>
+                            {{ form.contact_phone }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Corporate Physical Address</label>
+                        {{ form.contact_address }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Footer Copyright Text</label>
+                        {{ form.footer_text }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Top Promotional Banner Ticker Text</label>
+                        {{ form.banner_text }}
+                    </div>
+                </div>
+
+                <!-- Right: Color Palette & Logos -->
+                <div class="col-lg-6">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">2. Dynamic Theme Colors & Assets</h5>
+
+                    <div class="row g-3 mb-4">
+                        
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Primary Brand Color</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form.primary_color }}
+                                <span class="small text-muted">Buttons & Badges</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Secondary Accent Color</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form.secondary_color }}
+                                <span class="small text-muted">Amazon/Flipkart Deals</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Navbar Background Color</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form.navbar_color }}
+                                <span class="small text-muted">Main Top Navbar</span>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Footer Background Color</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form.footer_color }}
+                                <span class="small text-muted">Main Bottom Footer</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Live Color Preview Box -->
+                    <div class="card p-3 border mb-4 bg-light">
+                        <h6 class="fw-bold mb-2">Live Theme Color Preview:</h6>
+                        <div class="p-2 text-white text-center rounded mb-2" id="previewNavbar" style="background-color: {{ site_settings.navbar_color }};">
+                            <strong>Navbar Background Preview</strong>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center mb-2">
+                            <button type="button" class="btn btn-sm text-white" id="previewPrimaryBtn" style="background-color: {{ site_settings.primary_color }};">
+                                Primary Action Button
+                            </button>
+                            <button type="button" class="btn btn-sm text-dark fw-bold" id="previewSecondaryBtn" style="background-color: {{ site_settings.secondary_color }};">
+                                Deal / Buy Now Button
+                            </button>
+                        </div>
+                        <div class="p-2 text-white text-center rounded small" id="previewFooter" style="background-color: {{ site_settings.footer_color }};">
+                            Footer Background Preview
+                        </div>
+                    </div>
+
+                    <!-- Logo and Favicon Uploads -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Upload Website Logo</label>
+                        {{ form.logo }}
+                        {% if site_settings.logo %}
+                        <div class="mt-2">
+                            <small class="text-muted d-block">Current Logo:</small>
+                            <img src="{{ site_settings.logo.url }}" alt="Logo" height="40" class="border p-1 bg-dark rounded">
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Upload Website Favicon</label>
+                        {{ form.favicon }}
+                        {% if site_settings.favicon %}
+                        <div class="mt-2">
+                            <small class="text-muted d-block">Current Favicon:</small>
+                            <img src="{{ site_settings.favicon.url }}" alt="Favicon" height="24" class="border p-1 rounded">
+                        </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Submit Button -->
+            <div class="border-top pt-4 mt-4">
+                <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow-sm">
+                    <i class="fas fa-save me-2"></i> Save & Apply Changes Globally
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live update preview box as user picks colors
+    document.querySelector('input[name="navbar_color"]').addEventListener('input', function(e) {
+        document.getElementById('previewNavbar').style.backgroundColor = e.target.value;
+    });
+    document.querySelector('input[name="primary_color"]').addEventListener('input', function(e) {
+        document.getElementById('previewPrimaryBtn').style.backgroundColor = e.target.value;
+    });
+    document.querySelector('input[name="secondary_color"]').addEventListener('input', function(e) {
+        document.getElementById('previewSecondaryBtn').style.backgroundColor = e.target.value;
+    });
+    document.querySelector('input[name="footer_color"]').addEventListener('input', function(e) {
+        document.getElementById('previewFooter').style.backgroundColor = e.target.value;
+    });
+</script>
+{% endblock %}

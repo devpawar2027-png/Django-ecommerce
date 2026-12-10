@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+    <!-- 1. Hero Promotional Slider (Amazon/Flipkart Mega Banner) -->
+    <div id="heroCarousel" class="carousel slide shadow-sm rounded-3 overflow-hidden mb-4" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background: linear-gradient(135deg, #131921 0%, #232f3e 50%, #0d6efd 100%); min-height: 380px;">
+                <div class="container h-100 py-5">
+                    <div class="row align-items-center h-100 text-white">
+                        <div class="col-md-7 ps-lg-5">
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-3 fw-bold"><i class="fas fa-bolt me-1"></i> FESTIVAL OF DEALS 2026</span>
+                            <h1 class="display-4 fw-extrabold mb-3">Next-Gen Electronics & Smart Gadgets</h1>
+                            <p class="lead mb-4">Save up to <strong>60% OFF</strong> on Smartphones, Laptops, Smartwatches & Premium Audio with Instant Bank Offers.</p>
+                            <div class="d-flex gap-3">
+                                <a href="{% url 'store:product_list' %}" class="btn btn-warning btn-lg px-4 fw-bold"><i class="fas fa-shopping-bag me-2"></i> Shop Deals Now</a>
+                                <a href="{% url 'store:product_list' %}?sort=rating" class="btn btn-outline-light btn-lg px-4 fw-semibold">Top Rated</a>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-center mt-4 mt-md-0">
+                            <i class="fas fa-laptop-code text-white opacity-25" style="font-size: 16rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="carousel-item" style="background: linear-gradient(135deg, #b91c1c 0%, #dc2626 50%, #f97316 100%); min-height: 380px;">
+                <div class="container h-100 py-5">
+                    <div class="row align-items-center h-100 text-white">
+                        <div class="col-md-7 ps-lg-5">
+                            <span class="badge bg-dark px-3 py-2 fs-6 mb-3 fw-bold">TRENDING FASHION</span>
+                            <h1 class="display-4 fw-extrabold mb-3">Trending Ethnic & Western Wear</h1>
+                            <p class="lead mb-4">Explore top brands in Footwear, Watches, Apparel & Handbags starting at just ₹499!</p>
+                            <a href="{% url 'store:product_list' %}" class="btn btn-light btn-lg px-4 fw-bold text-danger">Explore Wardrobe</a>
+                        </div>
+                        <div class="col-md-5 text-center mt-4 mt-md-0">
+                            <i class="fas fa-tshirt text-white opacity-25" style="font-size: 16rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item" style="background: linear-gradient(135deg, #065f46 0%, #059669 50%, #10b981 100%); min-height: 380px;">
+                <div class="container h-100 py-5">
+                    <div class="row align-items-center h-100 text-white">
+                        <div class="col-md-7 ps-lg-5">
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-3 fw-bold">HOME & LIVING</span>
+                            <h1 class="display-4 fw-extrabold mb-3">Kitchen Appliances & Decor</h1>
+                            <p class="lead mb-4">Upgrade your living space with cookware, blenders, vacuum cleaners & stylish furniture.</p>
+                            <a href="{% url 'store:product_list' %}" class="btn btn-warning btn-lg px-4 fw-bold">Shop Home Essentials</a>
+                        </div>
+                        <div class="col-md-5 text-center mt-4 mt-md-0">
+                            <i class="fas fa-couch text-white opacity-25" style="font-size: 16rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <!-- 2. Featured Categories (Flipkart Bubble Row) -->
+    <div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0"><i class="fas fa-th-large text-primary me-2"></i> Shop By Category</h5>
+            <a href="{% url 'store:category_list' %}" class="text-decoration-none fw-semibold small">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-8 g-3 text-center">
+            {% for cat in featured_categories %}
+            <div class="col">
+                <a href="{% url 'store:product_list' %}?category={{ cat.slug }}" class="category-bubble-card">
+                    {% if cat.image %}
+                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="category-bubble-img">
+                    {% else %}
+                    <div class="category-bubble-img d-inline-flex align-items-center justify-content-center text-primary fs-3">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    {% endif %}
+                    <p class="category-bubble-title text-truncate">{{ cat.name }}</p>
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">{{ cat.p_count }} Products</small>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 py-3 text-center text-muted">No categories available.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. Deal of the Day Section (Amazon Style with Timer) -->
+    <div class="card border-0 shadow-sm mb-4 rounded-3 overflow-hidden">
+        <div class="deal-section-header">
+            <div class="d-flex align-items-center gap-3">
+                <h4 class="fw-bold m-0 text-dark"><i class="fas fa-stopwatch text-danger me-2"></i> Deal of the Day</h4>
+                <span class="deal-timer-badge d-none d-sm-inline-block">
+                    <i class="fas fa-clock me-1"></i> Ends in: <span id="deal-timer">08h : 42m : 15s</span>
+                </span>
+            </div>
+            <a href="{% url 'store:product_list' %}" class="btn btn-sm btn-outline-dark fw-bold">View All Deals</a>
+        </div>
+
+        <div class="p-3">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+                {% for product in deals_of_the_day %}
+                <div class="col">
+                    <div class="product-card">
+                        {% if product.discount_percent > 0 %}
+                        <span class="product-badge-discount">-{{ product.discount_percent }}% OFF</span>
+                        {% endif %}
+                        
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'store:toggle_wishlist' product.id %}" class="product-wishlist-btn" title="Add to Wishlist">
+                            <i class="far fa-heart"></i>
+                        </a>
+                        {% endif %}
+
+                        <div class="product-img-wrapper">
+                            <a href="{% url 'store:product_detail' product.slug %}">
+                                {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-card-img">
+                                {% else %}
+                                <i class="fas fa-image fs-1 text-secondary opacity-50"></i>
+                                {% endif %}
+                            </a>
+                        </div>
+
+                        <div class="product-card-body">
+                            <span class="product-category-tag">{{ product.category.name }}</span>
+                            <a href="{% url 'store:product_detail' product.slug %}" class="product-card-title">{{ product.name }}</a>
+                            
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="rating-badge">
+                                    {{ product.average_rating }} <i class="fas fa-star" style="font-size: 0.65rem;"></i>
+                                </span>
+                                <span class="text-muted small">({{ product.review_count }})</span>
+                            </div>
+
+                            <div class="price-box">
+                                <span class="price-current">₹{{ product.current_price|intcomma }}</span>
+                                {% if product.discount_price and product.discount_price < product.price %}
+                                <span class="price-original">₹{{ product.price|intcomma }}</span>
+                                <span class="price-discount-tag">{{ product.discount_percent }}% off</span>
+                                {% endif %}
+                            </div>
+
+                            <form action="{% url 'store:add_to_cart' product.id %}" method="POST" class="mt-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-secondary-custom w-100 btn-sm">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4 text-muted">No deals currently active.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Featured & Trending Products -->
+    <div class="card border-0 shadow-sm mb-4 rounded-3 p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold m-0"><i class="fas fa-fire-alt text-warning me-2"></i> Trending Best Sellers</h4>
+            <a href="{% url 'store:product_list' %}?sort=featured" class="text-decoration-none fw-semibold small">See More <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+            {% for product in featured_products %}
+            <div class="col">
+                <div class="product-card">
+                    {% if product.discount_percent > 0 %}
+                    <span class="product-badge-discount">{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'store:toggle_wishlist' product.id %}" class="product-wishlist-btn" title="Add to Wishlist">
+                        <i class="far fa-heart"></i>
+                    </a>
+                    {% endif %}
+
+                    <div class="product-img-wrapper">
+                        <a href="{% url 'store:product_detail' product.slug %}">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-card-img">
+                            {% else %}
+                            <i class="fas fa-box fs-1 text-secondary opacity-50"></i>
+                            {% endif %}
+                        </a>
+                    </div>
+
+                    <div class="product-card-body">
+                        <span class="product-category-tag">{{ product.brand.name|default:product.category.name }}</span>
+                        <a href="{% url 'store:product_detail' product.slug %}" class="product-card-title">{{ product.name }}</a>
+
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="rating-badge">
+                                {{ product.average_rating }} <i class="fas fa-star" style="font-size: 0.65rem;"></i>
+                            </span>
+                            <span class="text-muted small">({{ product.review_count }})</span>
+                        </div>
+
+                        <div class="price-box">
+                            <span class="price-current">₹{{ product.current_price|intcomma }}</span>
+                            {% if product.discount_price and product.discount_price < product.price %}
+                            <span class="price-original">₹{{ product.price|intcomma }}</span>
+                            <span class="price-discount-tag">{{ product.discount_percent }}% off</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="product-card-actions">
+                            <form action="{% url 'store:add_to_cart' product.id %}" method="POST" class="flex-grow-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary-custom w-100 btn-sm">
+                                    <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                </button>
+                            </form>
+                            <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline-secondary btn-sm" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4 text-muted">No products found.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 5. Top Brands Carousel / Grid -->
+    <div class="card border-0 shadow-sm p-4 mb-4 rounded-3 text-center">
+        <h5 class="fw-bold mb-3"><i class="fas fa-certificate text-primary me-2"></i> Official Brand Stores</h5>
+        <div class="d-flex justify-content-center flex-wrap gap-4 align-items-center">
+            {% for brand in brands %}
+            <a href="{% url 'store:product_list' %}?brand={{ brand.slug }}" class="text-decoration-none text-dark border rounded px-4 py-2 bg-light shadow-sm hover-elevate">
+                <span class="fw-bold text-uppercase fs-6">{{ brand.name }}</span>
+            </a>
+            {% empty %}
+            <span class="text-muted">Apple, Samsung, Nike, Sony, Dell, LG</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 6. Customer Testimonials & Verified Reviews -->
+    <div class="card border-0 shadow-sm p-4 mb-4 rounded-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0"><i class="fas fa-award text-success me-2"></i> Verified Customer Testimonials</h5>
+        </div>
+        <div class="row g-3">
+            {% for rev in recent_reviews %}
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-warning">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= rev.rating %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle small"><i class="fas fa-check-circle me-1"></i> Verified</span>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ rev.title|default:"Great product and fast delivery!" }}</h6>
+                    <p class="small text-muted mb-2">"{{ rev.comment|truncatewords:20 }}"</p>
+                    <small class="fw-semibold text-dark">- {{ rev.user.get_full_name|default:rev.user.username }} on <em>{{ rev.product.name|truncatewords:4 }}</em></small>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="text-warning mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <h6 class="fw-bold">Lightning fast delivery to Bengaluru!</h6>
+                    <p class="small text-muted">"Ordered laptop on Tuesday and received Wednesday morning with original GST tax invoice. Outstanding service!"</p>
+                    <small class="fw-semibold text-dark">- Rajesh Verma (Verified Buyer)</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="text-warning mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <h6 class="fw-bold">Seamless UPI QR payment & quick refund</h6>
+                    <p class="small text-muted">"Easy payment through Google Pay. Return process was completely hassle-free when I wanted to change the size."</p>
+                    <small class="fw-semibold text-dark">- Priya Sundaram (Verified Buyer)</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="text-warning mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <h6 class="fw-bold">Best prices and authentic products</h6>
+                    <p class="small text-muted">"Saved ₹4,500 using coupon FESTIVE10 on my new smartphone. Best online shopping experience in India."</p>
+                    <small class="fw-semibold text-dark">- Amit Patel (Verified Buyer)</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 7. Latest Blogs Section -->
+    <div class="card border-0 shadow-sm p-4 mb-4 rounded-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0"><i class="fas fa-newspaper text-info me-2"></i> Tech & Lifestyle Buying Guides</h5>
+            <a href="{% url 'core:blog_list' %}" class="text-decoration-none fw-semibold small">View All Articles <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3">
+            {% for blog in latest_blogs %}
+            <div class="col-md-4">
+                <div class="card h-100 border rounded-3 overflow-hidden shadow-sm">
+                    <div class="card-body p-3">
+                        <span class="badge bg-primary-subtle text-primary mb-2">{{ blog.category_name }}</span>
+                        <h6 class="card-title fw-bold">
+                            <a href="{% url 'core:blog_detail' blog.slug %}" class="text-decoration-none text-dark">{{ blog.title }}</a>
+                        </h6>
+                        <p class="card-text text-muted small">{{ blog.excerpt|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center text-muted small mt-auto pt-2 border-top">
+                            <span><i class="far fa-calendar me-1"></i> {{ blog.created_at|date:"d M Y" }}</span>
+                            <span><i class="far fa-eye me-1"></i> {{ blog.views_count }} views</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-3 text-muted">No blog articles published yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live countdown timer for Deal of the Day
+    let countdownHours = 8, countdownMinutes = 42, countdownSeconds = 15;
+    setInterval(function() {
+        if (countdownSeconds > 0) {
+            countdownSeconds--;
+        } else {
+            countdownSeconds = 59;
+            if (countdownMinutes > 0) {
+                countdownMinutes--;
+            } else {
+                countdownMinutes = 59;
+                if (countdownHours > 0) countdownHours--;
+            }
+        }
+        const timerElem = document.getElementById('deal-timer');
+        if (timerElem) {
+            timerElem.innerText = 
+                `${String(countdownHours).padStart(2, '0')}h : ${String(countdownMinutes).padStart(2, '0')}m : ${String(countdownSeconds).padStart(2, '0')}s`;
+        }
+    }, 1000);
+</script>
+{% endblock %}

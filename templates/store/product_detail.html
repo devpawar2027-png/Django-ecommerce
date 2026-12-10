@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-custom">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-muted text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}?category={{ product.category.slug }}" class="text-muted text-decoration-none">{{ product.category.name }}</a></li>
+            {% if product.subcategory %}
+            <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}?subcategory={{ product.subcategory.slug }}" class="text-muted text-decoration-none">{{ product.subcategory.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active text-dark fw-bold text-truncate" style="max-width: 350px;">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm p-lg-4 p-3 rounded-3 mb-4 bg-white">
+        <div class="row g-4">
+            
+            <!-- Left: Product Image Gallery -->
+            <div class="col-lg-5 col-md-6">
+                <div class="sticky-top" style="top: 20px;">
+                    <div class="border rounded-3 p-4 text-center bg-white mb-3" style="min-height: 380px; display: flex; align-items: center; justify-content: center;">
+                        {% if product.image %}
+                        <img id="mainProductImage" src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 360px; object-fit: contain;">
+                        {% else %}
+                        <i class="fas fa-box text-secondary opacity-50" style="font-size: 8rem;"></i>
+                        {% endif %}
+                    </div>
+
+                    <!-- Thumbnails row -->
+                    <div class="d-flex gap-2 justify-content-center">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="border rounded p-1 cursor-pointer" style="width: 60px; height: 60px; object-fit: contain;" onclick="document.getElementById('mainProductImage').src=this.src;">
+                        {% endif %}
+                        {% if product.image_2 %}
+                        <img src="{{ product.image_2.url }}" class="border rounded p-1 cursor-pointer" style="width: 60px; height: 60px; object-fit: contain;" onclick="document.getElementById('mainProductImage').src=this.src;">
+                        {% endif %}
+                        {% if product.image_3 %}
+                        <img src="{{ product.image_3.url }}" class="border rounded p-1 cursor-pointer" style="width: 60px; height: 60px; object-fit: contain;" onclick="document.getElementById('mainProductImage').src=this.src;">
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle: Product Info & Buy Box -->
+            <div class="col-lg-7 col-md-6">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        {% if product.brand %}
+                        <a href="{% url 'store:product_list' %}?brand={{ product.brand.slug }}" class="text-primary text-uppercase fw-bold small text-decoration-none d-block mb-1">
+                            Visit the {{ product.brand.name }} Store
+                        </a>
+                        {% endif %}
+                        <h2 class="fw-bold mb-2 text-dark">{{ product.name }}</h2>
+                        <small class="text-muted d-block mb-2">SKU: <span class="fw-semibold text-dark">{{ product.sku }}</span></small>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'store:toggle_wishlist' product.id %}" class="btn btn-outline-danger btn-sm" title="Toggle Wishlist">
+                        <i class="fas fa-heart me-1"></i> Wishlist
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Rating and Reviews Count -->
+                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                    <span class="rating-badge px-2 py-1 fs-6">
+                        {{ product.average_rating }} <i class="fas fa-star" style="font-size: 0.75rem;"></i>
+                    </span>
+                    <a href="#reviews-section" class="text-decoration-none text-muted small fw-semibold">
+                        {{ product.review_count }} ratings & verified reviews
+                    </a>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-2">100% Genuine</span>
+                </div>
+
+                <!-- Price Box (₹ Rupees) -->
+                <div class="p-3 bg-light rounded-3 mb-3 border">
+                    <div class="d-flex align-items-baseline gap-2 mb-1">
+                        {% if product.discount_percent > 0 %}
+                        <span class="badge bg-danger fs-6">-{{ product.discount_percent }}%</span>
+                        {% endif %}
+                        <span class="fs-1 fw-extrabold text-dark">₹{{ product.current_price|intcomma }}</span>
+                    </div>
+
+                    {% if product.discount_price and product.discount_price < product.price %}
+                    <div class="text-muted small mb-1">
+                        M.R.P.: <span class="text-decoration-line-through">₹{{ product.price|intcomma }}</span>
+                        <span class="text-success fw-bold ms-2">You Save: ₹{{ product.price|add:product.discount_price|intcomma }} ({{ product.discount_percent }}%)</span>
+                    </div>
+                    {% endif %}
+
+                    <small class="text-muted d-block"><i class="fas fa-receipt text-secondary me-1"></i> Inclusive of 18% GST & all taxes. Free delivery on orders over ₹499.</small>
+                </div>
+
+                <!-- Stock Status -->
+                <div class="mb-3">
+                    {% if product.is_out_of_stock %}
+                    <span class="badge bg-danger fs-6 py-2 px-3"><i class="fas fa-times-circle me-1"></i> Currently Out of Stock</span>
+                    {% elif product.is_low_stock %}
+                    <span class="badge bg-warning text-dark fs-6 py-2 px-3"><i class="fas fa-exclamation-triangle me-1"></i> Only {{ product.stock_quantity }} left in stock - Order Soon!</span>
+                    {% else %}
+                    <span class="badge bg-success fs-6 py-2 px-3"><i class="fas fa-check-circle me-1"></i> In Stock (Ships Today)</span>
+                    {% endif %}
+                </div>
+
+                <!-- Short Highlights -->
+                {% if product.short_description %}
+                <p class="text-muted mb-4">{{ product.short_description }}</p>
+                {% endif %}
+
+                <!-- Add to Cart & Buy Now Action Form -->
+                {% if not product.is_out_of_stock %}
+                <form action="{% url 'store:add_to_cart' product.id %}" method="POST" class="mb-4">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-center mb-3">
+                        <div class="col-auto">
+                            <label for="quantitySelect" class="col-form-label fw-bold small">Quantity:</label>
+                        </div>
+                        <div class="col-auto">
+                            <select name="quantity" id="quantitySelect" class="form-select form-select-sm" style="width: 80px;">
+                                {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= product.stock_quantity %}
+                                <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <button type="submit" name="action" value="add_to_cart" class="btn btn-secondary-custom btn-lg px-4 flex-grow-1">
+                            <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                        </button>
+                        <button type="submit" name="action" value="buy_now" class="btn btn-primary-custom btn-lg px-4 flex-grow-1">
+                            <i class="fas fa-bolt me-2"></i> Buy Now
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+
+                <!-- Delivery Pincode Checker -->
+                <div class="border rounded-3 p-3 bg-light mb-4">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-truck-fast text-primary me-2"></i> Delivery & Payment Options</h6>
+                    <div class="input-group input-group-sm mb-2" style="max-width: 320px;">
+                        <input type="text" id="detailPincode" class="form-control" placeholder="Enter Pincode (e.g. 560001)" maxlength="6">
+                        <button class="btn btn-outline-dark" type="button" onclick="checkDelivery()">Check</button>
+                    </div>
+                    <div id="deliveryResult" class="small text-muted">
+                        <i class="fas fa-check text-success me-1"></i> Cash on Delivery available | Free delivery above ₹499 | 7 Days Replacement Policy
+                    </div>
+                </div>
+
+                <!-- Product Features Grid -->
+                <div class="row row-cols-2 g-2 text-muted small border-top pt-3">
+                    <div class="col"><i class="fas fa-undo-alt text-primary me-2"></i> 7 Days Replacement</div>
+                    <div class="col"><i class="fas fa-shield-halved text-success me-2"></i> 1 Year Brand Warranty</div>
+                    <div class="col"><i class="fas fa-file-invoice text-info me-2"></i> GST Invoice Available</div>
+                    <div class="col"><i class="fas fa-lock text-dark me-2"></i> Secure UPI & Card Checkout</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Product Description & Specifications Tabs -->
+        <div class="mt-5 border-top pt-4">
+            <ul class="nav nav-tabs fw-bold" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button" role="tab">Full Description</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="spec-tab" data-bs-toggle="tab" data-bs-target="#spec" type="button" role="tab">Specifications</button>
+                </li>
+            </ul>
+            <div class="tab-content p-3 border border-top-0 rounded-bottom bg-white" id="productTabsContent">
+                <div class="tab-pane fade show active" id="desc" role="tabpanel">
+                    <div class="p-2" style="line-height: 1.8;">
+                        {{ product.description|linebreaks }}
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="spec" role="tabpanel">
+                    <table class="table table-bordered table-striped table-sm mb-0">
+                        <tbody>
+                            <tr><th style="width: 250px;">Product Name</th><td>{{ product.name }}</td></tr>
+                            <tr><th>Brand</th><td>{{ product.brand.name|default:"Standard" }}</td></tr>
+                            <tr><th>Category</th><td>{{ product.category.name }}</td></tr>
+                            {% if product.subcategory %}<tr><th>Subcategory</th><td>{{ product.subcategory.name }}</td></tr>{% endif %}
+                            <tr><th>SKU Code</th><td>{{ product.sku }}</td></tr>
+                            <tr><th>Original MRP</th><td>₹{{ product.price|intcomma }}</td></tr>
+                            <tr><th>Country of Origin</th><td>India</td></tr>
+                            <tr><th>Warranty</th><td>1 Year Manufacturer Warranty</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verified Reviews & Ratings Section -->
+        <div class="mt-5 pt-4 border-top" id="reviews-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold m-0"><i class="fas fa-comments text-primary me-2"></i> Customer Reviews & Ratings</h4>
+                    <span class="text-muted small">Based on {{ product.review_count }} ratings</span>
+                </div>
+                <div>
+                    <span class="rating-badge fs-5 px-3 py-1">
+                        {{ product.average_rating }} <i class="fas fa-star" style="font-size: 0.85rem;"></i>
+                    </span>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                
+                <!-- Review Form (Write a review) -->
+                <div class="col-lg-4">
+                    <div class="card p-3 border shadow-sm rounded-3 bg-light">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-pen text-secondary me-2"></i> Rate this Product</h6>
+                        
+                        {% if user.is_authenticated %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Your Rating (1 to 5 Stars):</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Headline / Title:</label>
+                                {{ review_form.title }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Review Comments:</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold">Submit Review</button>
+                        </form>
+                        {% else %}
+                        <p class="small text-muted">You must be logged in to leave a verified product review.</p>
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-primary btn-sm w-100">Sign in to write a review</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Reviews List -->
+                <div class="col-lg-8">
+                    {% for rev in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="text-warning small">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= rev.rating %}
+                                        <i class="fas fa-star"></i>
+                                        {% else %}
+                                        <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <strong class="text-dark">{{ rev.title|default:"Great buy" }}</strong>
+                            </div>
+                            <small class="text-muted">{{ rev.created_at|date:"d M Y" }}</small>
+                        </div>
+                        <p class="text-muted small mb-1">{{ rev.comment }}</p>
+                        <small class="text-secondary fw-semibold">
+                            <i class="fas fa-user-circle me-1"></i> {{ rev.user.get_full_name|default:rev.user.username }}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle ms-2"><i class="fas fa-check-circle me-1"></i> Verified Purchase</span>
+                        </small>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="far fa-comment-dots fs-1 mb-2"></i>
+                        <p>No reviews yet for this product. Be the first to write a review!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        {% if related_products %}
+        <div class="mt-5 pt-4 border-top">
+            <h4 class="fw-bold mb-3"><i class="fas fa-thumbs-up text-primary me-2"></i> Customers who viewed this item also viewed</h4>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+                {% for item in related_products %}
+                <div class="col">
+                    <div class="product-card">
+                        <div class="product-img-wrapper" style="height: 160px;">
+                            <a href="{% url 'store:product_detail' item.slug %}">
+                                {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="product-card-img" style="max-height: 140px;">
+                                {% else %}
+                                <i class="fas fa-box fs-1 text-secondary opacity-50"></i>
+                                {% endif %}
+                            </a>
+                        </div>
+                        <div class="product-card-body p-2">
+                            <a href="{% url 'store:product_detail' item.slug %}" class="product-card-title small">{{ item.name }}</a>
+                            <div class="price-box">
+                                <span class="price-current fs-6">₹{{ item.current_price|intcomma }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function checkDelivery() {
+        const pin = document.getElementById('detailPincode').value.trim();
+        const res = document.getElementById('deliveryResult');
+        if (pin.length === 6 && !isNaN(pin)) {
+            const today = new Date();
+            today.setDate(today.getDate() + 2);
+            const dateStr = today.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
+            res.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> Delivery available to ${pin} by <strong>${dateStr}</strong>!</span><br><small class="text-muted">Standard Free Delivery eligible on this order.</small>`;
+        } else {
+            res.innerHTML = `<span class="text-danger"><i class="fas fa-times-circle me-1"></i> Please enter a valid 6-digit PIN code.</span>`;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-3">
+    
+    <div class="row g-4">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-3 text-center">
+                <div class="mb-3">
+                    {% if user.profile_pic %}
+                    <img src="{{ user.profile_pic.url }}" alt="{{ user.username }}" class="rounded-circle border p-1" style="width: 90px; height: 90px; object-fit: cover;">
+                    {% else %}
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white" style="width: 90px; height: 90px; font-size: 2.5rem;">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mb-0 text-dark">{{ user.get_full_name|default:user.username }}</h5>
+                <small class="text-muted d-block mb-3">{{ user.email }}</small>
+                
+                <div class="list-group list-group-flush text-start small border-top pt-2">
+                    <a href="#tab-profile" class="list-group-item list-group-item-action active fw-bold py-2" data-bs-toggle="list">
+                        <i class="fas fa-user-edit me-2"></i> Profile & Address
+                    </a>
+                    <a href="#tab-orders" class="list-group-item list-group-item-action fw-bold py-2" data-bs-toggle="list">
+                        <i class="fas fa-box-open me-2"></i> My Orders ({{ orders.count }})
+                    </a>
+                    <a href="{% url 'invoices:my_invoices' %}" class="list-group-item list-group-item-action fw-bold py-2">
+                        <i class="fas fa-file-invoice me-2"></i> My Invoices
+                    </a>
+                    <a href="#tab-returns" class="list-group-item list-group-item-action fw-bold py-2" data-bs-toggle="list">
+                        <i class="fas fa-undo me-2"></i> Returns & Refunds ({{ returns.count }})
+                    </a>
+                    <a href="{% url 'store:wishlist' %}" class="list-group-item list-group-item-action fw-bold py-2">
+                        <i class="fas fa-heart me-2"></i> My Wishlist
+                    </a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'core:admin_dashboard' %}" class="list-group-item list-group-item-action fw-bold py-2 text-warning">
+                        <i class="fas fa-tachometer-alt me-2"></i> Admin Portal
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:logout' %}" class="list-group-item list-group-item-action fw-bold py-2 text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-lg-9 col-md-8">
+            <div class="tab-content" id="profileTabContent">
+                
+                <!-- 1. Profile Details & Address Tab -->
+                <div class="tab-pane fade show active" id="tab-profile">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white">
+                        <h4 class="fw-bold mb-3 border-bottom pb-2">Profile & Default Shipping Address</h4>
+                        
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">First Name</label>
+                                    {{ form.first_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Last Name</label>
+                                    {{ form.last_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Email Address</label>
+                                    {{ form.email }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Mobile Phone</label>
+                                    {{ form.phone }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Delivery Address</label>
+                                    {{ form.address }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">City / Town</label>
+                                    {{ form.city }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">State</label>
+                                    {{ form.state }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">PIN Code</label>
+                                    {{ form.pincode }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Profile Picture</label>
+                                    {{ form.profile_pic }}
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary px-4 fw-bold mt-4">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2. Order History Tab -->
+                <div class="tab-pane fade" id="tab-orders">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white">
+                        <h4 class="fw-bold mb-3 border-bottom pb-2">Your Orders ({{ orders.count }})</h4>
+                        
+                        {% if orders %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for ord in orders %}
+                            <div class="border rounded-3 p-3 bg-light">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                    <div>
+                                        <small class="text-muted text-uppercase fw-bold">Order Placed:</small>
+                                        <span class="small fw-semibold text-dark">{{ ord.created_at|date:"d M Y" }}</span>
+                                        <span class="mx-2 text-muted">|</span>
+                                        <small class="text-muted text-uppercase fw-bold">Total:</small>
+                                        <strong class="text-primary">₹{{ ord.total_amount|intcomma }}</strong>
+                                        <span class="mx-2 text-muted">|</span>
+                                        <small class="text-muted text-uppercase fw-bold">Status:</small>
+                                        <span class="badge bg-primary">{{ ord.get_status_display }}</span>
+                                    </div>
+                                    <div class="mt-2 mt-sm-0">
+                                        <small class="text-muted">Order # <strong>{{ ord.order_number }}</strong></small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-between align-items-center">
+                                    <ul class="list-unstyled mb-0">
+                                        {% for item in ord.items.all %}
+                                        <li class="small text-dark mb-1">
+                                            <strong>{{ item.product_name }}</strong> (Qty: {{ item.quantity }}) - ₹{{ item.total_price|intcomma }}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+
+                                    <div class="d-flex gap-2 mt-2 mt-md-0">
+                                        <a href="{% url 'orders:order_tracking' ord.order_number %}" class="btn btn-warning btn-sm fw-bold">
+                                            <i class="fas fa-truck me-1"></i> Track Package
+                                        </a>
+                                        <a href="{% url 'orders:order_detail' ord.order_number %}" class="btn btn-outline-dark btn-sm">
+                                            View Order
+                                        </a>
+                                        {% if ord.invoice %}
+                                        <a href="{% url 'invoices:download_pdf' ord.invoice.invoice_number %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-file-pdf me-1"></i> Invoice
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-box-open fs-1 mb-2"></i>
+                            <p>You haven't placed any orders yet.</p>
+                            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-sm">Start Shopping</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 3. Returns & Refunds Tab -->
+                <div class="tab-pane fade" id="tab-returns">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white">
+                        <h4 class="fw-bold mb-3 border-bottom pb-2">Your Return Requests ({{ returns.count }})</h4>
+                        
+                        {% if returns %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Return ID</th>
+                                        <th>Order #</th>
+                                        <th>Reason</th>
+                                        <th>Refund (₹)</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ret in returns %}
+                                    <tr>
+                                        <td><strong>#{{ ret.id }}</strong></td>
+                                        <td>
+                                            <a href="{% url 'orders:order_detail' ret.order.order_number %}" class="fw-bold text-decoration-none">
+                                                {{ ret.order.order_number }}
+                                            </a>
+                                        </td>
+                                        <td><small>{{ ret.reason|truncatewords:10 }}</small></td>
+                                        <td><strong class="text-success">₹{{ ret.refund_amount|intcomma }}</strong></td>
+                                        <td>
+                                            <span class="badge {% if ret.status == 'REFUND_PROCESSED' %}bg-success{% elif ret.status == 'APPROVED' %}bg-primary{% elif ret.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                                {{ ret.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td><small class="text-muted">{{ ret.created_at|date:"d M Y" }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-undo fs-1 mb-2"></i>
+                            <p>No return or refund requests found.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3 bg-white" style="max-width: 480px; margin: 0 auto;">
+        
+        <div class="text-center mb-4">
+            <h3 class="fw-extrabold text-dark">Sign In</h3>
+            <p class="text-muted small">Welcome back to {{ site_settings.website_name }}</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Username or Email *</label>
+                {{ form.username }}
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-bold mb-0">Password *</label>
+                    <a href="{% url 'accounts:forgot_password' %}" class="small text-primary text-decoration-none">Forgot Password?</a>
+                </div>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn btn-secondary-custom btn-lg w-100 fw-bold mb-3 shadow-sm">
+                Sign In
+            </button>
+
+            <div class="text-center small text-muted border-top pt-3">
+                New to {{ site_settings.website_name }}? <br>
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-dark btn-sm w-100 mt-2 fw-semibold">
+                    Create Your Account
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-4">
+        
+        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold m-0"><i class="fas fa-truck-moving text-primary me-2"></i> Track Your Package</h3>
+                <small class="text-muted">Order ID: <strong>{{ order.order_number }}</strong></small>
+            </div>
+            <div>
+                {% if order.invoice %}
+                <a href="{% url 'invoices:download_pdf' order.invoice.invoice_number %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-file-pdf me-1"></i> Invoice PDF
+                </a>
+                {% endif %}
+                <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline-dark btn-sm">
+                    View Order Details
+                </a>
+            </div>
+        </div>
+
+        <!-- Tracking Visual Timeline -->
+        <div class="p-4 bg-light rounded-3 mb-4">
+            <h5 class="fw-bold mb-4 text-center">Package Status: <span class="badge bg-primary px-3 py-2">{{ order.get_status_display }}</span></h5>
+            
+            <div class="row text-center position-relative">
+                
+                <!-- Step 1: Placed -->
+                <div class="col">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white mb-2" style="width: 50px; height: 50px;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Order Placed</h6>
+                    <small class="text-muted">{{ order.created_at|date:"d M, H:i" }}</small>
+                </div>
+
+                <!-- Step 2: Processing -->
+                <div class="col">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle {% if order.status != 'PENDING' %}bg-success text-white{% else %}bg-secondary text-white-50{% endif %} mb-2" style="width: 50px; height: 50px;">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Packed & Verified</h6>
+                    <small class="text-muted">Warehouse Hub</small>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div class="col">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle {% if order.status in 'SHIPPED,OUT_FOR_DELIVERY,DELIVERED' %}bg-success text-white{% else %}bg-secondary text-white-50{% endif %} mb-2" style="width: 50px; height: 50px;">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Shipped</h6>
+                    <small class="text-muted">In Transit</small>
+                </div>
+
+                <!-- Step 4: Out for Delivery -->
+                <div class="col">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle {% if order.status in 'OUT_FOR_DELIVERY,DELIVERED' %}bg-success text-white{% else %}bg-secondary text-white-50{% endif %} mb-2" style="width: 50px; height: 50px;">
+                        <i class="fas fa-biking"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Out For Delivery</h6>
+                    <small class="text-muted">Local Delivery Hub</small>
+                </div>
+
+                <!-- Step 5: Delivered -->
+                <div class="col">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle {% if order.status == 'DELIVERED' %}bg-success text-white{% else %}bg-secondary text-white-50{% endif %} mb-2" style="width: 50px; height: 50px;">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Delivered</h6>
+                    <small class="text-muted">Customer Doorstep</small>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Package Meta Info -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="border rounded-3 p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-map-marker-alt text-danger me-2"></i> Shipping Address</h6>
+                    <p class="mb-1 fw-bold">{{ order.full_name }}</p>
+                    <p class="text-muted small mb-1">{{ order.address_line1 }}, {{ order.address_line2 }}</p>
+                    <p class="text-muted small mb-1">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                    <p class="text-muted small mb-0"><strong>Phone:</strong> {{ order.phone }}</p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded-3 p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-boxes-packing text-primary me-2"></i> Items in this shipment</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in order.items.all %}
+                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span>{{ item.product_name }} <strong>× {{ item.quantity }}</strong></span>
+                            <span class="fw-bold">₹{{ item.total_price|intcomma }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

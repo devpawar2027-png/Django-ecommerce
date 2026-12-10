@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-3">
+    
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-4">
+        
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold m-0"><i class="fas fa-file-invoice-dollar text-success me-2"></i> My Tax Invoices</h3>
+                <small class="text-muted">GST compliant official tax invoices available for download and printing</small>
+            </div>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> My Account
+            </a>
+        </div>
+
+        {% if invoices %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Invoice Number</th>
+                        <th>Order ID</th>
+                        <th>Invoice Date</th>
+                        <th>GSTIN</th>
+                        <th>Total Amount (₹)</th>
+                        <th>Payment Status</th>
+                        <th style="min-width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invoices %}
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ inv.invoice_number }}</strong>
+                        </td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' inv.order.order_number %}" class="text-decoration-none text-dark fw-bold">
+                                {{ inv.order.order_number }}
+                            </a>
+                        </td>
+                        <td>{{ inv.created_at|date:"d M Y, h:i A" }}</td>
+                        <td><code>{{ inv.gst_number|default:"N/A" }}</code></td>
+                        <td><strong class="text-dark">₹{{ inv.total_amount|intcomma }}</strong></td>
+                        <td>
+                            <span class="badge {% if inv.payment_status == 'COMPLETED' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ inv.payment_status }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'invoices:invoice_detail' inv.invoice_number %}" class="btn btn-outline-primary" title="View Invoice">
+                                    <i class="fas fa-eye me-1"></i> View
+                                </a>
+                                <a href="{% url 'invoices:download_pdf' inv.invoice_number %}" class="btn btn-primary" title="Download Official PDF">
+                                    <i class="fas fa-file-pdf me-1"></i> Download PDF
+                                </a>
+                                <a href="{% url 'invoices:print_invoice' inv.invoice_number %}" target="_blank" class="btn btn-outline-dark" title="Print Invoice">
+                                    <i class="fas fa-print me-1"></i> Print
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-receipt opacity-50 mb-3" style="font-size: 5rem;"></i>
+            <h4>No Invoices Generated Yet</h4>
+            <p>Once you place an order, your official tax invoices will appear here.</p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary px-4 py-2 mt-2">Start Shopping</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

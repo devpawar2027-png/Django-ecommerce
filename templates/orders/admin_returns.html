@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-3">
+    
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-4">
+        
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold m-0"><i class="fas fa-undo-alt text-danger me-2"></i> Return & Refund Management (Admin)</h3>
+                <small class="text-muted">Review, approve, reject customer return requests and disburse refunds</small>
+            </div>
+            <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Admin Dashboard
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Return ID</th>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Reason</th>
+                        <th>Refund (₹)</th>
+                        <th>Status</th>
+                        <th>Requested Date</th>
+                        <th style="min-width: 250px;">Admin Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ret in returns_list %}
+                    <tr>
+                        <td><strong>#{{ ret.id }}</strong></td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' ret.order.order_number %}" target="_blank" class="fw-bold text-decoration-none">
+                                {{ ret.order.order_number }}
+                            </a>
+                        </td>
+                        <td>
+                            {{ ret.user.get_full_name|default:ret.user.username }}<br>
+                            <small class="text-muted">{{ ret.user.email }}</small>
+                        </td>
+                        <td>
+                            <small class="d-block" style="max-width: 250px;">{{ ret.reason }}</small>
+                        </td>
+                        <td>
+                            <strong class="text-success">₹{{ ret.refund_amount|intcomma }}</strong>
+                        </td>
+                        <td>
+                            {% if ret.status == 'REQUESTED' %}
+                            <span class="badge bg-warning text-dark">Requested</span>
+                            {% elif ret.status == 'APPROVED' %}
+                            <span class="badge bg-primary">Approved</span>
+                            {% elif ret.status == 'REFUND_PROCESSED' %}
+                            <span class="badge bg-success">Refund Completed</span>
+                            {% else %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ ret.created_at|date:"d M Y, H:i" }}</small>
+                        </td>
+                        <td>
+                            {% if ret.status == 'REQUESTED' %}
+                            <form method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="return_id" value="{{ ret.id }}">
+                                <button type="submit" name="action" value="APPROVE" class="btn btn-sm btn-primary py-1 px-2">Approve</button>
+                                <button type="submit" name="action" value="REJECT" class="btn btn-sm btn-danger py-1 px-2">Reject</button>
+                            </form>
+                            {% elif ret.status == 'APPROVED' %}
+                            <form method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="return_id" value="{{ ret.id }}">
+                                <button type="submit" name="action" value="PROCESS_REFUND" class="btn btn-sm btn-success py-1 px-2">
+                                    <i class="fas fa-check-double me-1"></i> Disburse Refund
+                                </button>
+                            </form>
+                            {% else %}
+                            <small class="text-muted">Completed</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No return requests found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

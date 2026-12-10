@@ -1,0 +1,391 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if title %}{{ title }} | {% endif %}{{ site_settings.website_name }} - {{ site_settings.tagline }}</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{{ site_settings.website_name }} - Online Shopping India for Mobiles, Electronics, Fashion, Home & Kitchen, and more at Best Prices in ₹ (INR).">
+    <meta name="keywords" content="e-commerce india, online shopping, buy electronics in rupees, fashion deals, fast delivery, discount coupons">
+    <meta property="og:title" content="{{ site_settings.website_name }} - {{ site_settings.tagline }}">
+    <meta property="og:description" content="Shop millions of products with COD, UPI, fast delivery, and hassle-free returns.">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    {% if site_settings.favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+    {% else %}
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081986.png">
+    {% endif %}
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Dynamic CSS Variables from Website Settings -->
+    <style>
+        :root {
+            --primary-color: {{ site_settings.primary_color|default:"#0d6efd" }};
+            --secondary-color: {{ site_settings.secondary_color|default:"#ff9900" }};
+            --navbar-color: {{ site_settings.navbar_color|default:"#131921" }};
+            --footer-color: {{ site_settings.footer_color|default:"#232f3e" }};
+        }
+    </style>
+    
+    <!-- Master Custom Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- 1. Top Announcement Bar (Dynamic from Settings) -->
+    {% if site_settings.banner_text %}
+    <div class="top-ticker text-center py-1">
+        <div class="container-fluid">
+            <span><i class="fas fa-bolt text-warning me-2"></i> {{ site_settings.banner_text }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 2. Main Amazon/Flipkart Navbar -->
+    <nav class="main-navbar">
+        <div class="container-fluid px-lg-4">
+            <div class="row align-items-center g-2">
+                
+                <!-- Logo & Brand -->
+                <div class="col-auto d-flex align-items-center">
+                    <a href="{% url 'core:home' %}" class="brand-logo-text d-flex align-items-center text-decoration-none">
+                        {% if site_settings.logo %}
+                            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.website_name }}" height="38" class="me-2">
+                        {% else %}
+                            <i class="fas fa-shopping-bag me-2 text-warning"></i>
+                        {% endif %}
+                        <span>{{ site_settings.website_name }}</span>
+                        <span class="brand-badge ms-1">.in</span>
+                    </a>
+                </div>
+
+                <!-- Delivery Pincode Pill -->
+                <div class="col-auto d-none d-xl-block">
+                    <div class="nav-delivery-pill" data-bs-toggle="modal" data-bs-target="#pincodeModal">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-map-marker-alt fs-5 me-2 text-white"></i>
+                            <div>
+                                <span class="small-text">Deliver to</span>
+                                <strong id="header-pincode">India - 560001</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar (Amazon Style with Category selector) -->
+                <div class="col">
+                    <form action="{% url 'store:product_list' %}" method="GET" class="amazon-search-bar">
+                        <select name="category" class="amazon-search-select d-none d-md-block" aria-label="Category Select">
+                            <option value="">All</option>
+                            {% for cat in nav_categories %}
+                            <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="q" class="form-control amazon-search-input" placeholder="Search for products, brands and more (e.g. iPhone, Nike, Laptop)..." value="{{ request.GET.q|default:'' }}">
+                        <button type="submit" class="amazon-search-btn" title="Search">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Nav Items: Account, Orders, Wishlist, Cart -->
+                <div class="col-auto d-flex align-items-center gap-1 gap-lg-3">
+                    
+                    <!-- User Account Dropdown -->
+                    {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <a href="#" class="nav-action-link dropdown-toggle" id="accountDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="small-text">Hello, {{ user.first_name|default:user.username }}</span>
+                            <span class="bold-text">Account & Lists</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="accountDropdown">
+                            <li class="px-3 py-2 border-bottom bg-light">
+                                <small class="text-muted">Signed in as</small><br>
+                                <strong>{{ user.email }}</strong>
+                            </li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accounts:profile' %}"><i class="fas fa-user-circle me-2 text-primary"></i> My Profile</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'invoices:my_invoices' %}"><i class="fas fa-file-invoice-dollar me-2 text-success"></i> My Invoices</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'store:wishlist' %}"><i class="fas fa-heart me-2 text-danger"></i> My Wishlist</a></li>
+                            {% if user.is_staff %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li class="px-3 py-1"><small class="text-uppercase fw-bold text-muted">Admin Controls</small></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'core:admin_dashboard' %}"><i class="fas fa-chart-line me-2 text-info"></i> Admin Dashboard</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'invoices:admin_invoices' %}"><i class="fas fa-receipt me-2 text-warning"></i> Admin Invoices</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'store:stock_reports' %}"><i class="fas fa-boxes me-2 text-secondary"></i> Stock Inventory</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'orders:admin_returns' %}"><i class="fas fa-undo-alt me-2 text-danger"></i> Return Requests</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'core:admin_settings' %}"><i class="fas fa-sliders-h me-2 text-dark"></i> Website Settings</a></li>
+                            <li><a class="dropdown-item py-2" href="/admin/" target="_blank"><i class="fas fa-database me-2 text-primary"></i> Django Admin</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-action-link">
+                        <span class="small-text">Hello, Sign In</span>
+                        <span class="bold-text">Accounts</span>
+                    </a>
+                    {% endif %}
+
+                    <!-- Returns & Orders -->
+                    <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}#orders{% else %}{% url 'accounts:login' %}{% endif %}" class="nav-action-link d-none d-sm-inline-block">
+                        <span class="small-text">Returns</span>
+                        <span class="bold-text">& Orders</span>
+                    </a>
+
+                    <!-- Wishlist Link -->
+                    <a href="{% url 'store:wishlist' %}" class="nav-action-link position-relative" title="Wishlist">
+                        <div class="cart-icon-wrapper">
+                            <i class="far fa-heart"></i>
+                            {% if wishlist_count > 0 %}
+                            <span class="cart-badge">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <!-- Cart Link -->
+                    <a href="{% url 'store:cart' %}" class="nav-action-link position-relative" title="Shopping Cart">
+                        <div class="d-flex align-items-center">
+                            <div class="cart-icon-wrapper me-1">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span class="cart-badge">{{ cart_count }}</span>
+                            </div>
+                            <span class="bold-text d-none d-lg-inline-block mt-2">Cart</span>
+                        </div>
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. Sub-Navbar (Amazon Categories & Quick Links) -->
+    <nav class="sub-navbar">
+        <div class="container-fluid px-lg-4">
+            <div class="d-flex align-items-center flex-nowrap overflow-x-auto gap-1 py-1">
+                
+                <!-- All Categories Dropdown -->
+                <div class="dropdown flex-shrink-0">
+                    <a class="sub-nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bars me-1"></i> All Categories
+                    </a>
+                    <ul class="dropdown-menu shadow">
+                        {% for cat in nav_categories %}
+                        <li>
+                            <a class="dropdown-item d-flex justify-content-between align-items-center py-2" href="{% url 'store:product_list' %}?category={{ cat.slug }}">
+                                <span>{{ cat.name }}</span>
+                                <i class="fas fa-chevron-right text-muted small"></i>
+                            </a>
+                        </li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-primary fw-bold" href="{% url 'store:category_list' %}">View All Categories</a></li>
+                    </ul>
+                </div>
+
+                <a href="{% url 'store:product_list' %}" class="sub-nav-link flex-shrink-0 deal-tag"><i class="fas fa-fire me-1"></i> Deals of the Day</a>
+                <a href="{% url 'store:product_list' %}" class="sub-nav-link flex-shrink-0">All Products</a>
+                <a href="{% url 'store:brand_list' %}" class="sub-nav-link flex-shrink-0">Top Brands</a>
+                <a href="{% url 'core:blog_list' %}" class="sub-nav-link flex-shrink-0"><i class="fas fa-newspaper me-1"></i> Blogs</a>
+                <a href="{% url 'core:about' %}" class="sub-nav-link flex-shrink-0">About Us</a>
+                <a href="{% url 'core:contact' %}" class="sub-nav-link flex-shrink-0">Customer Service</a>
+                
+                {% if user.is_staff %}
+                <a href="{% url 'core:admin_dashboard' %}" class="sub-nav-link flex-shrink-0 text-warning fw-bold ms-auto"><i class="fas fa-tachometer-alt me-1"></i> Admin Portal</a>
+                {% endif %}
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- 4. Global Alert Messages -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-info-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- 5. Main Page Content Block -->
+    <main class="py-2">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 6. Pincode Location Modal -->
+    <div class="modal fade" id="pincodeModal" tabindex="-1" aria-labelledby="pincodeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="pincodeModalLabel"><i class="fas fa-map-marker-alt text-primary me-2"></i> Choose your delivery location</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Select your delivery pin code to see product availability and delivery options.</p>
+                    <div class="input-group mb-3">
+                        <input type="text" id="pincodeInput" class="form-control" placeholder="Enter 6 digit PIN code (e.g. 560001)" maxlength="6">
+                        <button class="btn btn-primary" type="button" onclick="savePincode()">Apply</button>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="badge bg-light text-dark border p-2 cursor-pointer" onclick="setPincode('110001', 'New Delhi')">110001 (Delhi)</span>
+                        <span class="badge bg-light text-dark border p-2 cursor-pointer" onclick="setPincode('400001', 'Mumbai')">400001 (Mumbai)</span>
+                        <span class="badge bg-light text-dark border p-2 cursor-pointer" onclick="setPincode('560001', 'Bengaluru')">560001 (Bengaluru)</span>
+                        <span class="badge bg-light text-dark border p-2 cursor-pointer" onclick="setPincode('600001', 'Chennai')">600001 (Chennai)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Amazon/Flipkart Multi-Column Footer -->
+    <footer class="main-footer">
+        <a href="#" class="footer-back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">
+            Back to top <i class="fas fa-chevron-up ms-1"></i>
+        </a>
+        
+        <div class="container footer-links-grid">
+            <div class="row g-4">
+                
+                <div class="col-6 col-md-3">
+                    <h6 class="footer-col-title">Get to Know Us</h6>
+                    <ul class="footer-link-list">
+                        <li><a href="{% url 'core:about' %}">About {{ site_settings.website_name }}</a></li>
+                        <li><a href="{% url 'core:blog_list' %}">Tech & Trends Blog</a></li>
+                        <li><a href="{% url 'core:about' %}#press">Press Releases</a></li>
+                        <li><a href="{% url 'core:about' %}#careers">Careers</a></li>
+                        <li><a href="{% url 'core:about' %}#stories">Customer Stories</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6 class="footer-col-title">Connect with Us</h6>
+                    <ul class="footer-link-list">
+                        <li><a href="{{ site_settings.facebook_url }}" target="_blank"><i class="fab fa-facebook me-2"></i> Facebook</a></li>
+                        <li><a href="{{ site_settings.instagram_url }}" target="_blank"><i class="fab fa-instagram me-2"></i> Instagram</a></li>
+                        <li><a href="{{ site_settings.twitter_url }}" target="_blank"><i class="fab fa-twitter me-2"></i> Twitter / X</a></li>
+                        <li><a href="{% url 'core:contact' %}"><i class="fas fa-envelope me-2"></i> Support Center</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6 class="footer-col-title">Make Money with Us</h6>
+                    <ul class="footer-link-list">
+                        <li><a href="{% url 'core:contact' %}">Sell on {{ site_settings.website_name }}</a></li>
+                        <li><a href="{% url 'core:contact' %}">Supply to ShopNex</a></li>
+                        <li><a href="{% url 'core:contact' %}">Become an Affiliate</a></li>
+                        <li><a href="{% url 'core:contact' %}">Advertise Your Products</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h6 class="footer-col-title">Let Us Help You</h6>
+                    <ul class="footer-link-list">
+                        <li><a href="{% url 'accounts:profile' %}">Your Account</a></li>
+                        <li><a href="{% url 'invoices:my_invoices' %}">100% Tax Invoices</a></li>
+                        <li><a href="{% url 'accounts:profile' %}#returns">Returns & Replacements</a></li>
+                        <li><a href="{% url 'core:contact' %}">Help & FAQs</a></li>
+                        <li><a href="{% url 'core:contact' %}">GST Invoicing Support</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Trust Features Bar -->
+            <div class="row pt-4 mt-4 border-top border-secondary border-opacity-25 text-center text-md-start">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <i class="fas fa-truck-fast text-warning fs-3 me-3"></i>
+                        <div>
+                            <strong class="d-block text-white">Free Delivery</strong>
+                            <small class="text-muted">On orders above ₹499</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <i class="fas fa-shield-alt text-warning fs-3 me-3"></i>
+                        <div>
+                            <strong class="d-block text-white">100% Genuine</strong>
+                            <small class="text-muted">Verified Indian sellers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <i class="fas fa-undo text-warning fs-3 me-3"></i>
+                        <div>
+                            <strong class="d-block text-white">7 Days Easy Return</strong>
+                            <small class="text-muted">Hassle-free refund</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <i class="fas fa-headset text-warning fs-3 me-3"></i>
+                        <div>
+                            <strong class="d-block text-white">24/7 Support</strong>
+                            <small class="text-muted">{{ site_settings.contact_phone }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom-bar">
+            <div class="container">
+                <p class="mb-2">{{ site_settings.footer_text }}</p>
+                <div class="d-flex justify-content-center gap-3 align-items-center text-muted">
+                    <span><i class="fab fa-cc-visa fs-5"></i></span>
+                    <span><i class="fab fa-cc-mastercard fs-5"></i></span>
+                    <span class="fw-bold border rounded px-2 py-0 text-white" style="font-size:0.75rem;">RuPay</span>
+                    <span class="fw-bold border rounded px-2 py-0 text-white" style="font-size:0.75rem;">UPI</span>
+                    <span><i class="fas fa-money-bill-wave fs-5 text-success"></i> COD Available</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function savePincode() {
+            const pin = document.getElementById('pincodeInput').value.trim();
+            if (pin.length === 6 && !isNaN(pin)) {
+                setPincode(pin, 'India');
+                bootstrap.Modal.getInstance(document.getElementById('pincodeModal')).hide();
+            } else {
+                alert('Please enter a valid 6-digit Indian PIN code.');
+            }
+        }
+        function setPincode(pin, city) {
+            document.getElementById('header-pincode').innerText = `${city} - ${pin}`;
+            localStorage.setItem('user_pincode', `${city} - ${pin}`);
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedPin = localStorage.getItem('user_pincode');
+            if (savedPin) {
+                document.getElementById('header-pincode').innerText = savedPin;
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <!-- Action Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'invoices:my_invoices' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Invoices
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'invoices:download_pdf' invoice.invoice_number %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-file-pdf me-1"></i> Download PDF
+            </a>
+            <a href="{% url 'invoices:print_invoice' invoice.invoice_number %}" target="_blank" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-print me-1"></i> Print Invoice
+            </a>
+        </div>
+    </div>
+
+    <!-- Tax Invoice Box -->
+    <div class="card border shadow-sm p-4 p-md-5 rounded-3 bg-white invoice-box">
+        
+        <!-- Header -->
+        <div class="row align-items-start border-bottom pb-4 mb-4">
+            <div class="col-sm-6">
+                <h3 class="fw-extrabold text-primary mb-1">{{ site_settings.website_name }} Retail Pvt Ltd</h3>
+                <p class="small text-muted mb-1"><strong>GSTIN:</strong> {{ invoice.gst_number|default:site_settings.gst_number }}</p>
+                <p class="small text-muted mb-1">{{ site_settings.contact_address }}</p>
+                <p class="small text-muted mb-0">Email: {{ site_settings.contact_email }} | Phone: {{ site_settings.contact_phone }}</p>
+            </div>
+            <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                <h4 class="fw-bold text-dark text-uppercase">Tax Invoice</h4>
+                <p class="mb-1"><strong>Invoice No:</strong> <span class="text-primary">{{ invoice.invoice_number }}</span></p>
+                <p class="small text-muted mb-1">Invoice Date: {{ invoice.created_at|date:"d-M-Y" }}</p>
+                <p class="small text-muted mb-1">Order Ref: <strong>{{ invoice.order.order_number }}</strong></p>
+                <p class="small text-muted mb-0">Payment: <span class="badge bg-success">{{ invoice.payment_status }}</span> ({{ invoice.payment_method }})</p>
+            </div>
+        </div>
+
+        <!-- Billed to & Shipped to -->
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6">
+                <div class="p-3 border rounded bg-light">
+                    <h6 class="fw-bold text-dark mb-2">Billed To / Delivered To:</h6>
+                    <p class="fw-bold mb-1">{{ invoice.customer_name }}</p>
+                    <p class="small text-muted mb-1">{{ invoice.customer_address }}</p>
+                    <p class="small text-muted mb-1"><strong>Phone:</strong> {{ invoice.customer_phone }}</p>
+                    <p class="small text-muted mb-0"><strong>Email:</strong> {{ invoice.customer_email }}</p>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="p-3 border rounded bg-light">
+                    <h6 class="fw-bold text-dark mb-2">Dispatch & Tax Details:</h6>
+                    <p class="small text-muted mb-1"><strong>Place of Supply:</strong> India (State Code: 27)</p>
+                    <p class="small text-muted mb-1"><strong>Invoice Type:</strong> Retail Tax Invoice (B2C)</p>
+                    <p class="small text-muted mb-1"><strong>Applicable GST:</strong> Integrated GST @ 18%</p>
+                    <p class="small text-muted mb-0"><strong>Reverse Charge:</strong> No</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 50px;" class="text-center">#</th>
+                        <th>Product Description</th>
+                        <th class="text-center" style="width: 100px;">Quantity</th>
+                        <th class="text-end" style="width: 150px;">Unit Price (₹)</th>
+                        <th class="text-end" style="width: 150px;">Total (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in invoice.order.items.all %}
+                    <tr>
+                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ item.product_name }}</strong>
+                        </td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end">₹{{ item.price|intcomma }}</td>
+                        <td class="text-end">₹{{ item.total_price|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary Calculation Table -->
+        <div class="row justify-content-end mb-4">
+            <div class="col-md-5">
+                <table class="table table-sm border-0 mb-0">
+                    <tr>
+                        <td class="text-muted">Subtotal (Taxable Value):</td>
+                        <td class="text-end fw-semibold">₹{{ invoice.subtotal|intcomma }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Integrated GST (18% IGST):</td>
+                        <td class="text-end fw-semibold">₹{{ invoice.gst_amount|intcomma }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Delivery / Shipping:</td>
+                        <td class="text-end fw-semibold">{% if invoice.delivery_charge == 0 %}FREE{% else %}₹{{ invoice.delivery_charge|intcomma }}{% endif %}</td>
+                    </tr>
+                    {% if invoice.discount_amount > 0 %}
+                    <tr class="text-success">
+                        <td>Coupon Discount:</td>
+                        <td class="text-end fw-bold">- ₹{{ invoice.discount_amount|intcomma }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr class="border-top fs-5">
+                        <td class="fw-bold text-dark">Total Amount (INR):</td>
+                        <td class="text-end fw-bold text-primary">₹{{ invoice.total_amount|intcomma }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Terms & Authorized Signatory -->
+        <div class="border-top pt-4 text-muted small row align-items-end">
+            <div class="col-sm-8">
+                <h6 class="fw-bold text-dark mb-1">Terms & Conditions:</h6>
+                <p class="mb-0">1. This is a computer generated invoice and does not require a physical signature.<br>
+                2. Goods once sold are covered under our 7-day hassle-free replacement warranty.<br>
+                3. Keep this tax invoice for warranty claims on all electronic equipment.</p>
+            </div>
+            <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                <p class="fw-bold text-dark mb-4">For {{ site_settings.website_name }} Retail Pvt Ltd</p>
+                <p class="fw-bold mb-0">Authorized Signatory</p>
+                <small class="text-muted">Digitally Signed & Validated</small>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

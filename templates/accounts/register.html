@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3 bg-white" style="max-width: 550px; margin: 0 auto;">
+        
+        <div class="text-center mb-4">
+            <h3 class="fw-extrabold text-dark">Create Account</h3>
+            <p class="text-muted small">Sign up for {{ site_settings.website_name }} to shop and track orders.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Username *</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Email Address *</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label small fw-bold">First Name</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-bold">Last Name</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Mobile Number</label>
+                {{ form.phone }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Password *</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <div class="text-danger small">{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Confirm Password *</label>
+                {{ form.confirm_password }}
+                {% if form.confirm_password.errors %}
+                <div class="text-danger small">{{ form.confirm_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom btn-lg w-100 fw-bold mb-3">
+                Create Your Account
+            </button>
+
+            <div class="text-center small text-muted border-top pt-3">
+                Already have an account? <a href="{% url 'accounts:login' %}" class="fw-bold text-primary text-decoration-none">Sign In</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

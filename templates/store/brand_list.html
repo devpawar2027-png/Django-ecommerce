@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+    <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
+        <h3 class="fw-bold mb-1"><i class="fas fa-crown text-warning me-2"></i> Official Brand Stores</h3>
+        <p class="text-muted small">Shop authentic products directly from certified top brands across India.</p>
+
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 mt-2">
+            {% for brand in brands %}
+            <div class="col">
+                <a href="{% url 'store:product_list' %}?brand={{ brand.slug }}" class="card text-center p-3 text-decoration-none text-dark h-100 shadow-sm border hover-elevate">
+                    <div class="d-flex align-items-center justify-content-center mb-2" style="height: 70px;">
+                        {% if brand.logo %}
+                        <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="img-fluid" style="max-height: 55px; max-width: 100px; object-fit: contain;">
+                        {% else %}
+                        <i class="fas fa-award text-secondary fs-1"></i>
+                        {% endif %}
+                    </div>
+                    <strong class="d-block text-uppercase fs-6">{{ brand.name }}</strong>
+                    <small class="text-muted">{{ brand.p_count }} products</small>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

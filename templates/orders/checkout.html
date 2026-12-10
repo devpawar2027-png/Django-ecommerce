@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+    <!-- Checkout Header -->
+    <div class="card border-0 shadow-sm p-3 mb-4 rounded-3 bg-white text-center">
+        <h3 class="fw-bold m-0"><i class="fas fa-shield-alt text-success me-2"></i> ShopNex Secure Checkout</h3>
+        <small class="text-muted">100% Purchase Protection | 256-Bit SSL Encryption</small>
+    </div>
+
+    <form method="POST" id="checkoutForm">
+        {% csrf_token %}
+        <div class="row g-4">
+            
+            <!-- Left: Delivery Address & Payment Method -->
+            <div class="col-lg-8">
+                
+                <!-- 1. Delivery Address Card -->
+                <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">
+                        <span class="badge bg-primary rounded-circle me-2">1</span> Delivery Shipping Address
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Full Name *</label>
+                            {{ form.full_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Mobile Phone Number *</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Email Address (for Tax Invoice) *</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">6-digit PIN Code *</label>
+                            {{ form.pincode }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Flat, House no., Building, Company, Apartment *</label>
+                            {{ form.address_line1 }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Area, Colony, Street, Sector, Village (Optional)</label>
+                            {{ form.address_line2 }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Town / City *</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">State *</label>
+                            {{ form.state }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Delivery Instructions / Landmarks</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Payment Method Card -->
+                <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">
+                        <span class="badge bg-primary rounded-circle me-2">2</span> Select Payment Method
+                    </h5>
+
+                    <!-- Payment Options -->
+                    <div class="d-flex flex-column gap-3">
+                        
+                        <!-- Option 1: Cash on Delivery -->
+                        <div class="border rounded-3 p-3 bg-light cursor-pointer payment-option-box" onclick="selectPayment('COD')">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payCOD" value="COD" checked onchange="togglePaymentFields('COD')">
+                                <label class="form-check-label fw-bold text-dark" for="payCOD">
+                                    <i class="fas fa-money-bill-wave text-success me-2"></i> Cash on Delivery (COD)
+                                </label>
+                                <small class="text-muted d-block mt-1">Pay with cash or UPI upon delivery at your doorstep.</small>
+                            </div>
+                        </div>
+
+                        <!-- Option 2: Scan & Pay QR Code -->
+                        <div class="border rounded-3 p-3 bg-light cursor-pointer payment-option-box" onclick="selectPayment('QR_CODE')">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payQR" value="QR_CODE" onchange="togglePaymentFields('QR_CODE')">
+                                <label class="form-check-label fw-bold text-dark" for="payQR">
+                                    <i class="fas fa-qrcode text-primary me-2"></i> Instant UPI QR Code (Scan with GPay / PhonePe / Paytm)
+                                </label>
+                                <small class="text-muted d-block mt-1">Scan live QR code on phone screen and approve payment instantly.</small>
+                            </div>
+                            
+                            <!-- Dynamic QR Code Container -->
+                            <div id="qrCodeContainer" class="mt-3 p-3 bg-white rounded border text-center d-none">
+                                <span class="badge bg-primary mb-2">Scan & Pay ₹{{ grand_total|intcomma }}</span>
+                                <div class="mb-2">
+                                    <img src="{{ qr_data_url }}" alt="UPI QR Code" class="img-fluid border p-2 shadow-sm rounded" style="max-height: 200px;">
+                                </div>
+                                <small class="text-muted d-block">Open any UPI app: Google Pay, PhonePe, Paytm, BHIM and scan.</small>
+                            </div>
+                        </div>
+
+                        <!-- Option 3: UPI ID -->
+                        <div class="border rounded-3 p-3 bg-light cursor-pointer payment-option-box" onclick="selectPayment('UPI')">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payUPI" value="UPI" onchange="togglePaymentFields('UPI')">
+                                <label class="form-check-label fw-bold text-dark" for="payUPI">
+                                    <i class="fas fa-mobile-alt text-info me-2"></i> UPI ID / VPA
+                                </label>
+                                <small class="text-muted d-block mt-1">Enter your Virtual Payment Address (e.g. mobile@okhdfcbank or name@paytm)</small>
+                            </div>
+                            <div id="upiIdContainer" class="mt-2 d-none">
+                                <input type="text" name="upi_id" class="form-control" placeholder="Enter UPI ID (e.g. 9876543210@paytm)">
+                            </div>
+                        </div>
+
+                        <!-- Option 4: Razorpay -->
+                        <div class="border rounded-3 p-3 bg-light cursor-pointer payment-option-box" onclick="selectPayment('RAZORPAY')">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payRazorpay" value="RAZORPAY" onchange="togglePaymentFields('RAZORPAY')">
+                                <label class="form-check-label fw-bold text-dark" for="payRazorpay">
+                                    <i class="fas fa-credit-card text-warning me-2"></i> Razorpay (Credit/Debit Card, NetBanking, Wallets)
+                                </label>
+                                <small class="text-muted d-block mt-1">Pay securely via Visa, Mastercard, RuPay, SBI, HDFC, ICICI NetBanking.</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Order Review & Total (Rupees ₹) -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white sticky-top" style="top: 20px;">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Order Review ({{ cart_items|length }} items)</h5>
+
+                    <!-- Cart Preview items -->
+                    <div class="mb-3" style="max-height: 220px; overflow-y: auto;">
+                        {% for item in cart_items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <div>
+                                <h6 class="small fw-bold mb-0 text-truncate" style="max-width: 180px;">{{ item.product.name }}</h6>
+                                <small class="text-muted">Qty: {{ item.quantity }} × ₹{{ item.product.current_price|intcomma }}</small>
+                            </div>
+                            <strong class="text-dark small">₹{{ item.total_price|intcomma }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Price Calculations (INR) -->
+                    <div class="border-top pt-2">
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>Subtotal (Items):</span>
+                            <span>₹{{ subtotal|intcomma }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>GST (18% Included):</span>
+                            <span>₹{{ gst_amount|intcomma }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>Shipping / Delivery:</span>
+                            {% if delivery_charge == 0 %}
+                            <span class="text-success fw-bold">FREE</span>
+                            {% else %}
+                            <span>₹{{ delivery_charge|intcomma }}</span>
+                            {% endif %}
+                        </div>
+                        {% if coupon_discount > 0 %}
+                        <div class="d-flex justify-content-between mb-1 small text-success fw-bold">
+                            <span>Coupon Discount:</span>
+                            <span>- ₹{{ coupon_discount|intcomma }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mt-3 pt-2 border-top fs-5">
+                            <strong class="text-dark">Order Total:</strong>
+                            <strong class="text-primary">₹{{ grand_total|intcomma }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <button type="submit" class="btn btn-secondary-custom btn-lg w-100 fw-bold mt-4 shadow-sm">
+                        <i class="fas fa-check-circle me-2"></i> Place Your Order
+                    </button>
+
+                    <div class="mt-3 text-center text-muted small">
+                        <p class="mb-0"><i class="fas fa-lock text-success me-1"></i> By placing your order, you agree to {{ site_settings.website_name }}'s conditions of use & sale.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPayment(method) {
+        const radio = document.querySelector(`input[name="payment_method"][value="${method}"]`);
+        if (radio) {
+            radio.checked = true;
+            togglePaymentFields(method);
+        }
+    }
+
+    function togglePaymentFields(method) {
+        const qrContainer = document.getElementById('qrCodeContainer');
+        const upiContainer = document.getElementById('upiIdContainer');
+
+        if (method === 'QR_CODE') {
+            qrContainer.classList.remove('d-none');
+            upiContainer.classList.add('d-none');
+        } else if (method === 'UPI') {
+            upiContainer.classList.remove('d-none');
+            qrContainer.classList.add('d-none');
+        } else {
+            qrContainer.classList.add('d-none');
+            upiContainer.classList.add('d-none');
+        }
+    }
+</script>
+{% endblock %}

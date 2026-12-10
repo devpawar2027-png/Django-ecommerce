@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3 bg-white mb-4">
+        
+        <div class="text-center mb-5">
+            <span class="badge bg-primary text-uppercase px-3 py-2 fw-bold mb-2">Our Mission</span>
+            <h1 class="fw-extrabold display-5 text-dark">Building India's Most Trusted Digital Marketplace</h1>
+            <p class="lead text-muted mx-auto" style="max-width: 750px;">
+                {{ site_settings.website_name }} empowers millions of consumers and thousands of verified Indian sellers with fast delivery, authentic products, transparent GST invoicing, and world-class customer service.
+            </p>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="row g-4 text-center mb-5">
+            <div class="col-md-3 col-6">
+                <div class="p-4 border rounded-3 bg-light">
+                    <h2 class="fw-extrabold text-primary mb-1">10M+</h2>
+                    <small class="text-muted text-uppercase fw-bold">Happy Customers</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-4 border rounded-3 bg-light">
+                    <h2 class="fw-extrabold text-success mb-1">28,000+</h2>
+                    <small class="text-muted text-uppercase fw-bold">Indian Pincodes Served</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-4 border rounded-3 bg-light">
+                    <h2 class="fw-extrabold text-warning mb-1">100%</h2>
+                    <small class="text-muted text-uppercase fw-bold">GST Compliant</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-4 border rounded-3 bg-light">
+                    <h2 class="fw-extrabold text-danger mb-1">24/7</h2>
+                    <small class="text-muted text-uppercase fw-bold">Customer Support</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillars -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="p-4 border rounded-3 h-100">
+                    <i class="fas fa-certificate text-primary fs-1 mb-3"></i>
+                    <h5 class="fw-bold">100% Genuine Products</h5>
+                    <p class="text-muted small">Every item listed on {{ site_settings.website_name }} undergoes strict quality audits and comes directly from verified manufacturers and authorized Indian distributors.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 border rounded-3 h-100">
+                    <i class="fas fa-truck-fast text-success fs-1 mb-3"></i>
+                    <h5 class="fw-bold">Fast & Free Shipping</h5>
+                    <p class="text-muted small">We partner with premier logistics networks across India to ensure next-day and 2-day delivery with real-time package tracking right to your doorstep.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 border rounded-3 h-100">
+                    <i class="fas fa-file-invoice-dollar text-warning fs-1 mb-3"></i>
+                    <h5 class="fw-bold">Transparent GST Invoicing</h5>
+                    <p class="text-muted small">Instant downloadable and printable GST tax invoices on every order, making B2B input tax credits and individual consumer warranties completely seamless.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

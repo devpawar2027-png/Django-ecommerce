@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3 bg-white mb-4">
+        
+        <div class="text-center mb-5">
+            <h1 class="fw-extrabold display-6 text-dark">We're Here to Help</h1>
+            <p class="text-muted">Questions about your order, returns, GST invoices or partnership? Reach out to our dedicated support team.</p>
+        </div>
+
+        <div class="row g-5">
+            
+            <!-- Contact Form -->
+            <div class="col-lg-7">
+                <h4 class="fw-bold mb-3"><i class="fas fa-paper-plane text-primary me-2"></i> Send Us a Message</h4>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Your Name *</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Email Address *</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Contact Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Subject / Inquiry Type *</label>
+                            {{ form.subject }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Message *</label>
+                        {{ form.message }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom btn-lg px-5 fw-bold">
+                        Submit Inquiry
+                    </button>
+                </form>
+            </div>
+
+            <!-- Contact Info Cards -->
+            <div class="col-lg-5">
+                <div class="p-4 border rounded-3 bg-light h-100">
+                    <h5 class="fw-bold mb-4">Customer Care & Corporate Office</h5>
+                    
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <i class="fas fa-headset text-primary fs-3"></i>
+                        <div>
+                            <strong class="d-block text-dark">Customer Support Toll-Free</strong>
+                            <span class="text-muted">{{ site_settings.contact_phone }}</span>
+                            <small class="text-muted d-block">Mon - Sun: 8:00 AM to 10:00 PM IST</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <i class="fas fa-envelope text-primary fs-3"></i>
+                        <div>
+                            <strong class="d-block text-dark">Email Support</strong>
+                            <a href="mailto:{{ site_settings.contact_email }}" class="text-decoration-none">{{ site_settings.contact_email }}</a>
+                            <small class="text-muted d-block">Expected response within 2 hours</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <i class="fas fa-map-marker-alt text-danger fs-3"></i>
+                        <div>
+                            <strong class="d-block text-dark">Headquarters</strong>
+                            <span class="text-muted small d-block">{{ site_settings.contact_address }}</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fas fa-file-invoice text-success fs-3"></i>
+                        <div>
+                            <strong class="d-block text-dark">GSTIN Registration</strong>
+                            <code class="fs-6">{{ site_settings.gst_number }}</code>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

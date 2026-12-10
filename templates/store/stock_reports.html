@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold m-0"><i class="fas fa-boxes text-primary me-2"></i> Inventory Tracking & Stock Reports</h3>
+            <span class="text-muted small">Real-time inventory levels, re-order threshold alerts & product availability</span>
+        </div>
+        <div>
+            <a href="/admin/store/product/" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-external-link-alt me-1"></i> Open Django Admin</a>
+            <button onclick="window.print()" class="btn btn-secondary btn-sm"><i class="fas fa-print me-1"></i> Print Stock Report</button>
+        </div>
+    </div>
+
+    <!-- Stock KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-3 bg-white border-start border-primary border-4">
+                <small class="text-muted text-uppercase fw-bold">Total Catalog Products</small>
+                <h2 class="fw-bold m-0 text-dark">{{ total_count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-3 bg-white border-start border-success border-4">
+                <small class="text-muted text-uppercase fw-bold">Healthy Stock</small>
+                <h2 class="fw-bold m-0 text-success">{{ in_stock_products|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-3 bg-white border-start border-warning border-4">
+                <small class="text-muted text-uppercase fw-bold">Low Stock Warning (< 5)</small>
+                <h2 class="fw-bold m-0 text-warning">{{ low_stock_count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-3 bg-white border-start border-danger border-4">
+                <small class="text-muted text-uppercase fw-bold">Out of Stock</small>
+                <h2 class="fw-bold m-0 text-danger">{{ out_of_stock_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white">
+        
+        <!-- Filter Tabs -->
+        <ul class="nav nav-pills mb-3" id="stockTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-bold" id="all-tab" data-bs-toggle="pill" data-bs-target="#tab-all" type="button">All Items ({{ total_count }})</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-bold text-warning" id="low-tab" data-bs-toggle="pill" data-bs-target="#tab-low" type="button">
+                    <i class="fas fa-exclamation-triangle me-1"></i> Low Stock Alerts ({{ low_stock_count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-bold text-danger" id="out-tab" data-bs-toggle="pill" data-bs-target="#tab-out" type="button">
+                    <i class="fas fa-times-circle me-1"></i> Out of Stock ({{ out_of_stock_count }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="stockTabContent">
+            
+            <!-- All Products Tab -->
+            <div class="tab-pane fade show active" id="tab-all" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>MRP (₹)</th>
+                                <th>Current Price (₹)</th>
+                                <th>Stock Qty</th>
+                                <th>Threshold</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in all_products %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <strong>{{ p.name }}</strong>
+                                </td>
+                                <td><code>{{ p.sku }}</code></td>
+                                <td>{{ p.category.name }}</td>
+                                <td>₹{{ p.price|intcomma }}</td>
+                                <td><strong class="text-primary">₹{{ p.current_price|intcomma }}</strong></td>
+                                <td>
+                                    <span class="fs-6 fw-bold {% if p.is_out_of_stock %}text-danger{% elif p.is_low_stock %}text-warning{% else %}text-success{% endif %}">
+                                        {{ p.stock_quantity }}
+                                    </span>
+                                </td>
+                                <td>{{ p.low_stock_threshold }}</td>
+                                <td>
+                                    {% if p.is_out_of_stock %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif p.is_low_stock %}
+                                    <span class="badge bg-warning text-dark">Low Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/admin/store/product/{{ p.id }}/change/" target="_blank" class="btn btn-sm btn-outline-dark">
+                                        Update
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Low Stock Tab -->
+            <div class="tab-pane fade" id="tab-low" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-warning">
+                            <tr>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Current Stock</th>
+                                <th>Threshold</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in low_stock_products %}
+                            <tr>
+                                <td><strong>{{ p.name }}</strong></td>
+                                <td><code>{{ p.sku }}</code></td>
+                                <td><strong class="text-danger fs-5">{{ p.stock_quantity }}</strong></td>
+                                <td>{{ p.low_stock_threshold }}</td>
+                                <td>
+                                    <a href="/admin/store/product/{{ p.id }}/change/" target="_blank" class="btn btn-sm btn-primary">Restock</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">All products have healthy inventory levels!</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Out of Stock Tab -->
+            <div class="tab-pane fade" id="tab-out" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-danger">
+                            <tr>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Current Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in out_of_stock_products %}
+                            <tr>
+                                <td><strong>{{ p.name }}</strong></td>
+                                <td><code>{{ p.sku }}</code></td>
+                                <td><strong class="text-danger">0</strong></td>
+                                <td>
+                                    <a href="/admin/store/product/{{ p.id }}/change/" target="_blank" class="btn btn-sm btn-danger">Re-order</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No out of stock items.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

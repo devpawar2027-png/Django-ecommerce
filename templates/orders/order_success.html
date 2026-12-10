@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3 bg-white text-center" style="max-width: 750px; margin: 0 auto;">
+        
+        <div class="mb-3">
+            <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+        </div>
+
+        <h2 class="fw-extrabold text-dark mb-2">Order Confirmed!</h2>
+        <p class="lead text-muted mb-4">Thank you for your purchase, <strong>{{ order.full_name }}</strong>. We have received your order and are preparing it for shipment.</p>
+
+        <div class="p-3 bg-light rounded-3 text-start border mb-4">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold d-block">Order Number</small>
+                    <span class="fs-6 fw-bold text-dark">{{ order.order_number }}</span>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold d-block">Total Paid / Payable</small>
+                    <span class="fs-6 fw-bold text-primary">₹{{ order.total_amount|intcomma }}</span>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold d-block">Payment Method</small>
+                    <span class="fw-semibold">{{ order.payment.get_payment_method_display }} ({{ order.payment.status }})</span>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold d-block">Delivery Address</small>
+                    <span class="small text-dark">{{ order.address_line1 }}, {{ order.city }} - {{ order.pincode }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            {% if order.invoice %}
+            <a href="{% url 'invoices:download_pdf' order.invoice.invoice_number %}" class="btn btn-primary px-4 fw-bold">
+                <i class="fas fa-file-pdf me-2"></i> Download Tax Invoice (PDF)
+            </a>
+            <a href="{% url 'invoices:print_invoice' order.invoice.invoice_number %}" target="_blank" class="btn btn-outline-dark px-4 fw-semibold">
+                <i class="fas fa-print me-2"></i> Print Invoice
+            </a>
+            {% endif %}
+            
+            <a href="{% url 'orders:order_tracking' order.order_number %}" class="btn btn-warning px-4 fw-bold">
+                <i class="fas fa-truck me-2"></i> Track Order
+            </a>
+
+            <a href="{% url 'store:product_list' %}" class="btn btn-outline-secondary px-4">
+                Continue Shopping
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

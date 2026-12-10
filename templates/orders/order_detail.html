@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-3">
+    
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white mb-4">
+        
+        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold m-0">Order Details</h3>
+                <small class="text-muted">Ordered on {{ order.created_at|date:"d M Y, h:i A" }} | Order #<strong>{{ order.order_number }}</strong></small>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-sm-0">
+                {% if order.invoice %}
+                <a href="{% url 'invoices:invoice_detail' order.invoice.invoice_number %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-file-invoice me-1"></i> View Tax Invoice
+                </a>
+                <a href="{% url 'invoices:download_pdf' order.invoice.invoice_number %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-download me-1"></i> Download PDF
+                </a>
+                <a href="{% url 'invoices:print_invoice' order.invoice.invoice_number %}" target="_blank" class="btn btn-outline-dark btn-sm">
+                    <i class="fas fa-print me-1"></i> Print
+                </a>
+                {% endif %}
+                <a href="{% url 'orders:order_tracking' order.order_number %}" class="btn btn-warning btn-sm fw-bold">
+                    <i class="fas fa-truck me-1"></i> Track
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <!-- Shipping Address -->
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 h-100 bg-light">
+                    <h6 class="fw-bold text-dark mb-2">Shipping Address</h6>
+                    <p class="mb-1 fw-bold">{{ order.full_name }}</p>
+                    <p class="small text-muted mb-1">{{ order.address_line1 }}, {{ order.address_line2 }}</p>
+                    <p class="small text-muted mb-1">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                    <p class="small text-muted mb-0">Phone: {{ order.phone }}</p>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 h-100 bg-light">
+                    <h6 class="fw-bold text-dark mb-2">Payment Details</h6>
+                    <p class="mb-1"><strong>Method:</strong> {{ order.payment.get_payment_method_display }}</p>
+                    <p class="small text-muted mb-1">Status: <span class="badge {% if order.payment.status == 'COMPLETED' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ order.payment.status }}</span></p>
+                    {% if order.payment.transaction_id %}
+                    <p class="small text-muted mb-0">Txn ID: <code>{{ order.payment.transaction_id }}</code></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-md-4">
+                <div class="p-3 border rounded-3 h-100 bg-light">
+                    <h6 class="fw-bold text-dark mb-2">Order Summary</h6>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Items Subtotal:</span>
+                        <span>₹{{ order.subtotal|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>GST (18%):</span>
+                        <span>₹{{ order.gst_amount|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Delivery:</span>
+                        <span>{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge|intcomma }}{% endif %}</span>
+                    </div>
+                    {% if order.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small text-success mb-1">
+                        <span>Coupon Discount:</span>
+                        <span>- ₹{{ order.discount_amount|intcomma }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between fw-bold text-dark border-top pt-1 mt-1">
+                        <span>Grand Total:</span>
+                        <span class="text-primary">₹{{ order.total_amount|intcomma }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Ordered Items Table -->
+        <h5 class="fw-bold mb-3">Items in this Order</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item Description</th>
+                        <th>Price (₹)</th>
+                        <th>Quantity</th>
+                        <th>Total (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product_name }}</strong>
+                        </td>
+                        <td>₹{{ item.price|intcomma }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td><strong class="text-dark">₹{{ item.total_price|intcomma }}</strong></td>
+                        <td>
+                            {% if item.product %}
+                            <a href="{% url 'store:product_detail' item.product.slug %}#reviews-section" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-star me-1"></i> Rate Product
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Return / Refund Section -->
+        <div class="p-3 border rounded-3 bg-light d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h6 class="fw-bold mb-1"><i class="fas fa-undo text-secondary me-2"></i> Need to return or replace this order?</h6>
+                <small class="text-muted">Eligible for return within 7 days of delivery. 100% money-back guarantee.</small>
+            </div>
+            <div>
+                <a href="{% url 'orders:order_return' order.order_number %}" class="btn btn-outline-danger btn-sm mt-2 mt-sm-0">
+                    <i class="fas fa-undo-alt me-1"></i> Request Return / Refund
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-4 rounded-3 bg-white" style="max-width: 650px; margin: 0 auto;">
+        
+        <h4 class="fw-bold mb-2 text-dark"><i class="fas fa-undo-alt text-danger me-2"></i> Request Return & Refund</h4>
+        <p class="text-muted small mb-4">Order ID: <strong>{{ order.order_number }}</strong> | Refund Amount: <strong>₹{{ order.total_amount|intcomma }}</strong></p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Reason for Return *</label>
+                {{ form.reason }}
+                <small class="text-muted">Please specify reason (e.g. Defective item, wrong size/color, performance issues).</small>
+            </div>
+
+            <div class="form-check mb-4">
+                {{ form.refund_requested }}
+                <label class="form-check-label fw-bold small" for="{{ form.refund_requested.id_for_label }}">
+                    Request monetary refund to original payment source / bank account
+                </label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4 fw-bold">Submit Return Request</button>
+                <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
